@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- 
+// MIT License
+
+// Copyright (c) 2026 Stephan Cieszynski
+-->
+<head>
+    <title>Valo Playground</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        textarea {
+            aspect-ratio: 1;
+            width: 45vw;
+            resize: none;
+        }
+
+        input {
+            width: 80vw;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Valo Playground</h1>
+    <form>
+        <textarea id="data">
+{ // object
+  1: {
+    usera: {
+      keyPath: "path",
+      autoIncrement: true
+    }
+  },
+  2: {
+    userb: {
+      keyPath: ['a', 'b'],
+      autoIncrement: true,
+      indices: {
+        firstname: {},
+        lastname: {
+          multiEntry: true,
+          unique: true
+        },
+        'first+last': {
+          compoundKey: ['firstname', 'lastname']
+        }
+      }
+    }
+  }
+}
+        </textarea>
+        <textarea id="pattern">
+[ // pattern
+  {
+    '^[0-9]+$': [
+      {
+        '^[A-z]+$': [
+          { '^keyPath$': [String, Array] },
+          { '^autoIncrement$': [Boolean] },
+          { '^indices$': [
+              { '^[A-z+]+$':[
+                { '^multiEntry$': [Boolean, null]}, 
+                { '^unique$': [Boolean, null]}, 
+                { '^compoundKey$': [Array, null]}, 
+                null
+              ]}, 
+              null
+            ] 
+          }
+        ]
+      }
+    ]
+  }
+]
+        </textarea>
+        <hr>
+        <button id="check" type="button">check</button>
+        <input id="result" readonly>
+    </form>
+    <script type="module">
+        import { validate } from './valo.mjs';
+
+        check.onclick = () => {
+            
+            try {
+                const d = new Function("return " + data.value + ";");
+                const p = new Function("return " + pattern.value + ";");
+                validate(d(), p());
+                result.value = 'OK';
+            } catch(e) {
+                result.value = e.message;
+                console.error(e)
+            }
+        }
+    </script>
+</body>
+
+</html>
